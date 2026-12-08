@@ -11,9 +11,7 @@ app.get('/', (req, res) => {
 
 app.get('/api/anime', async (req, res) => {
   try {
-    // Mengambil data anime populer dari sumber publik yang anti-blokir
     const response = await axios.get('https://jikan.moe');
-    
     const hasilAnime = response.data.data.map((item) => ({
       judul: item.title,
       gambar: item.images.jpg.large_image_url,
@@ -25,13 +23,8 @@ app.get('/api/anime', async (req, res) => {
       total: hasilAnime.length,
       data: hasilAnime
     });
-
   } catch (error) {
-    res.status(500).json({
-      berhasil: false,
-      pesan: 'Gagal mengambil data',
-      detail: error.message
-    });
+    res.status(500).json({ berhasil: false, pesan: error.message });
   }
 });
 

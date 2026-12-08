@@ -1,6 +1,5 @@
 const express = require('express');
 const axios = require('axios');
-const cheerio = require('cheerio');
 const cors = require('cors');
 
 const app = express();
@@ -12,30 +11,14 @@ app.get('/', (req, res) => {
 
 app.get('/api/anime', async (req, res) => {
   try {
-    // GANTI URL ini dengan situs katalog/info anime publik yang diizinkan
-    const targetUrl = 'https://myanimelist.net';
-
-    const { data } = await axios.get(targetUrl, {
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
-      }
-    });
-
-    const $ = cheerio.load(data);
-    const hasilAnime = [];
-
-    // Contoh selector mengambil daftar top anime MyAnimeList
-    $('.ranking-list').each((index, element) => {
-      if (index < 20) {
-        const judul = $(element).find('.anime_ranking_h3 a').text().trim();
-        const gambar = $(element).find('img').attr('data-src') || $(element).find('img').attr('src');
-        const info = $(element).find('.information').text().trim().split('\n')[0];
-
-        if (judul) {
-          hasilAnime.push({ judul, gambar, info });
-        }
-      }
-    });
+    // Mengambil data anime populer dari sumber publik yang anti-blokir
+    const response = await axios.get('https://jikan.moe');
+    
+    const hasilAnime = response.data.data.map((item) => ({
+      judul: item.title,
+      gambar: item.images.jpg.large_image_url,
+      info: `Score: ${item.score || '-'} | ${item.episodes || '?'} Eps`
+    }));
 
     res.json({
       berhasil: true,
@@ -52,10 +35,4 @@ app.get('/api/anime', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log(`Server berjalan di port ${PORT}`);
-});
-
 module.exports = app;
-
